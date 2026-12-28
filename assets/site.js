@@ -24,7 +24,7 @@ if ($('#lab-housing')) {
     timers.forEach(clearTimeout); timers = [];
     set(nodes[0], '', 'Resident', phone === 'yes' ? 'Has a smartphone. A sink is leaking.' : 'No smartphone. A sink is leaking.');
     if (phone === 'yes') set(nodes[1], '', 'Mobile app or web', 'Resident submits the request directly.');
-    else if (build === 'paper') set(nodes[1], '', 'Paper slip in the lobby', 'A site manager logs it into the system.');
+    else if (build === 'paper') set(nodes[1], '', 'Paper request form', 'A site manager logs it into the system.');
     else set(nodes[1], 'off', 'Phone app only', 'There is no way in without a phone.');
     set(nodes[2], '', 'Tracked queue', 'Staff and tenant can follow repair progress.');
     status.textContent = '';
@@ -111,7 +111,7 @@ function burst(x, y, n = 8, spread = 90) {
   if (calm) return;
   for (let i = 0; i < n; i++) {
     const s = document.createElement('i'), a = Math.random() * 6.283, d = spread * (.4 + Math.random() * .6);
-    s.className = 'spark fly'; s.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;--c:${['#6e1e50','#0d7d78','#8fd0c2','#b893d1'][i % 4]}`;
+    s.className = 'spark fly'; s.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;--c:${['#c23d84','#9aab6a','#8fa4c6','#ec9fbf'][i % 4]}`;
     document.body.appendChild(s); setTimeout(() => s.remove(), 800);
   }
 }
@@ -121,7 +121,7 @@ if (cabinet) {
   const folder = $('.folder'), files = $$('.file');
   const set = open => {
     cabinet.classList.toggle('open', open); folder.setAttribute('aria-expanded', open);
-    $('.label').textContent = open ? 'Tuck them back in' : 'Open the folder';
+    $('.label .t').textContent = open ? 'Close' : 'Open case studies';
     files.forEach(f => f.tabIndex = open ? 0 : -1);
     try { sessionStorage.setItem('folder', open ? '1' : ''); } catch (e) {}
   };
@@ -135,9 +135,18 @@ if (cabinet) {
   files.forEach(f => f.addEventListener('click', e => { if (!cabinet.classList.contains('open')) { e.preventDefault(); set(true); } }));
 }
 
-/* About shapes */
-const shapes = $$('.shape');
-shapes.forEach(b => b.addEventListener('click', e => {
-  shapes.forEach(o => { o.setAttribute('aria-expanded', o === b); $('#' + o.getAttribute('aria-controls')).hidden = o !== b; });
-  const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 12, 130);
+/* About: sparkle on the habit icons */
+$$('.habit').forEach(h => h.addEventListener('click', () => {
+  const r = $('.gem', h).getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 12, 130);
 }));
+
+/* Rotating title: Product Manager / Developer / Designer */
+const swap = $('.swap');
+if (swap) {
+  const words = $$('span', swap); let k = 0;
+  setInterval(() => {
+    const prev = words[k]; prev.classList.remove('on'); prev.classList.add('out');
+    k = (k + 1) % words.length; words[k].classList.remove('out'); words[k].classList.add('on');
+    setTimeout(() => prev.classList.remove('out'), 650);
+  }, 2400);
+}

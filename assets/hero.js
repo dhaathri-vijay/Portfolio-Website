@@ -4,7 +4,7 @@
   if (!cv || !window.ART) return;
   const gl = cv.getContext('webgl', {antialias:false, powerPreference:'low-power'});
   if (!gl) { hero.classList.add('plain'); return; }
-  try { await document.fonts.load('900 100px "Schibsted Grotesk"'); } catch (e) {}
+  try { await document.fonts.load('100px "Instrument Serif"'); } catch (e) {}
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const N = 14;
   const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
@@ -19,10 +19,14 @@
       off+=q/(d+1.)*w*13.; crest+=w;
     }
     vec4 s=texture2D(T,(p+off)/size);
-    vec3 col=vec3(1.)-max(crest,0.)*.07;
-    col=mix(col,vec3(.051,.49,.47),s.b*(1.-smoothstep(.02,.3,s.g)));
-    col=mix(col,vec3(.431,.118,.314),s.r);
-    gl_FragColor=vec4(col,1.);
+    float art=s.b*(1.-smoothstep(.02,.3,s.g));
+    vec3 ink=vec3(.541,.616,.353), nm=vec3(.761,.239,.518);
+    float ring=max(crest,0.)*.14, a=0.;
+    vec3 col=vec3(0.);
+    a=max(art*.85,ring); col=ink*art*.85;
+    col=mix(col,vec3(.165,.157,.22)*ring,step(art*.85,ring)*(1.-s.r));
+    col=col*(1.-s.r)+nm*s.r; a=a*(1.-s.r)+s.r;
+    gl_FragColor=vec4(col,a);
   }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -57,7 +61,7 @@
     const spans = hero.querySelectorAll('.name span');
     spans.forEach(el => {
       const b = el.getBoundingClientRect(), cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
-      x.font = `900 ${fs}px "Schibsted Grotesk", Arial, sans-serif`;
+      x.font = `400 ${fs}px "Instrument Serif", Georgia, serif`;
       if ('letterSpacing' in x) x.letterSpacing = cs.letterSpacing;
       x.textBaseline = 'middle';
       const tx = b.left-box.left, ty = b.top-box.top+b.height/2;
@@ -66,7 +70,7 @@
       x.fillStyle = '#ff0000'; x.fillText(el.textContent, tx, ty);
     });
     /* keep the art out from under the small text */
-    hero.querySelectorAll('.hero-copy > p, .hero-copy > .btn').forEach(el => {
+    hero.querySelectorAll('.hero-copy > p, .hero-copy .btn, .creds > div').forEach(el => {
       const r = document.createRange(); r.selectNodeContents(el);
       x.fillStyle = '#00ff00';
       for (const b of r.getClientRects()) x.fillRect(b.left-box.left-10, b.top-box.top-6, b.width+20, b.height+12);
